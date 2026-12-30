@@ -9,7 +9,7 @@
 #pragma once
 
 // Every databus keyboard config needs to begin with this
-#include "preconfig.h"
+#include "databus/preconfig.h"
 
 #define NO_EEPROM
 #define DEBUG_MATRIX_SCAN_RATE

@@ -1,3 +1,6 @@
+#  Created/amended by OleVoip 2026.
+#  SPDX-License-Identifier: GPL-2.0-or-later
+
 # Print selected Code Pages named at https://docs.python.org/3.6/library/codecs.html#standard-encodings
 # Ian Tresman. 10 November 2018.
 import unicodedata as ucd
@@ -20,20 +23,20 @@ cp850 = ('░▒▓│┤╣║╗╝┐└┴┬├─'
 cp1252 = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ'
 # only ƒ is in cp850 (9f)
 #for c in c0:
-#  print(f"u'{c} {ucd.name(c).lower()}")
+#  print(f"u'{c}' {ucd.name(c).lower()}")
 #exit()
 
-for c in cp1252:
-  ac = c.encode('cp1252')
+#for c in c0:
+#  ac = c.encode('cp1252')
 #  print(f"    {{0x{ac.hex()}, u'{c}'} }, // {ucd.name(c).lower()}")
-  print(f"{ord(c):04x}", ac.hex(), c, ucd.category(c), ucd.name(c))
-exit()
+#  print(f"{ord(c):04x}", ac.hex(), c, ucd.category(c), ucd.name(c))
+#exit()
 
-for i in range(0xA0, 0xFF):
-  c = chr(i)
-  c850 = c.encode('cp850')
-  print(f"{ord(c):04x}", c850.hex(), c, ucd.category(c), ucd.name(c))
-exit()
+#for i in range(0xA0, 0xFF):
+#  c = chr(i)
+#  c850 = c.encode('cp850')
+#  print(f"{ord(c):04x}", c850.hex(), c, ucd.category(c), ucd.name(c))
+#exit()
 
 for codepage in codepages:                             #Select each code page in turn
     print(" "*12 + "Codepage: ", codepage)             #Indented code page name
@@ -43,12 +46,12 @@ for codepage in codepages:                             #Select each code page in
         print(f"{row:3}:",end= ' ')                    #Print row code
         for col in range(0,16):                        #For each column
             char=row+col                               #Calculate character number (similar to ascii code)
-            try:                                       #Try to get a unicode equivalent of a specific byte value:
-                unichar=bytes([char]).decode(codepage) #Fails with non-mappable characters, and some control characters
-            except:                                    
-                unichar=" "                             #If there was no unicode, use a space
+            try:                                       #Try to get a Unicode equivalent of a specific byte value:
+              unichar=bytes([char]).decode(codepage) #Fails with non-mappable characters, and some control characters
+            except UnicodeDecodeError:
+              unichar=" "                             #If there was no Unicode, use a space
 
-            if not (unichar.isprintable()): unichar=" " #If the unicode is not printable, use a space
+            if not (unichar.isprintable()): unichar=" " #If the Unicode is not printable, use a space
             print(unichar, end=' ')
         print()                       #End of row break
     print()                           #End of code page spacing

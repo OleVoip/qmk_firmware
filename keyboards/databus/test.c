@@ -13,18 +13,18 @@
 uint8_t vals[N];
 uint8_t iVals[N];
 
-void printvals(){
+void printvals() {
   uint8_t i = 0;
-  do { 
+  do {
     printf("%02x", vals[iVals[i]]);
     printf((i & 0xF) == 0xF ? "\n" : "-");
-  } while(i++ < N-1);
+  } while (i++ < N-1);
   printf("\n");
 }
 
 __flash const uint8_t gaps[] = {1, 4, 10, 23, 57, 132};
 
-void sortvals(){
+void sortvals() {
   uint8_t iGap = sizeof(gaps) / sizeof(gaps[0]);
   while (iGap--) {
     uint8_t gap = gaps[iGap];
@@ -42,11 +42,11 @@ void sortvals(){
       uint8_t val = vals[iVal];
 
       while (vals[iValNext] > val) {
-	iVals[iHole] = iValNext;
-	iHole = iNext;
-	if (iHole < gap) break;
-	iNext -= gap;
-	iValNext = iVals[iNext];
+        iVals[iHole] = iValNext;
+        iHole = iNext;
+        if (iHole < gap) break;
+        iNext -= gap;
+        iValNext = iVals[iNext];
       }
 
       iVals[iHole] = iVal;
@@ -58,15 +58,15 @@ int main(void) {
   uint8_t i = N - 1;
   do {
     iVals[i] = i;
-    vals[i] = rand();
-  } while(i--);
+    vals[i] = rand_r();
+  } while (i--);
   printvals();
   sortvals();
   printvals();
   i = 0;
-  do { 
+  do {
     printf("%02x", iVals[i]);
     printf((i & 0xF) == 0xF ? "\n" : "-");
-  } while(i++ < N-1);
+  } while (i++ < N-1);
   printf("\n");
 }

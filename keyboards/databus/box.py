@@ -1,5 +1,8 @@
-#!/ bin / env python3
-#Created / amended by OleVoip 2024.
+#!/bin/env python3
+
+#  Created/amended by OleVoip 2026.
+#  SPDX-License-Identifier: GPL-2.0-or-later
+
 #SPDX - License - Identifier : GPL - 2.0 - or -later
 
 BOX_C = (None,None,None,'┌','','│','└','├',None,'┐','─','┬','┘','┤','┴','┼')

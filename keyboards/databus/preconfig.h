@@ -19,7 +19,7 @@
 #   error With an 8bit data bus, the matrix should have 8 sense lines.
 #endif
 
-#define CONCAT_MACRONAME(a,b) a##b
-#define XCONCAT_MACRONAME(a,b) CONCAT_MACRONAME(a,b)
+#define CONCAT_MACRONAME(a, b) a##b
+#define XCONCAT_MACRONAME(a, b) CONCAT_MACRONAME(a, b)
 
 // .

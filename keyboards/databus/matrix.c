@@ -1,8 +1,8 @@
 // Created/amended by OleVoip 2025.
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#include "databus.h"
-#include "databus-kb.h"
+#include "databus/databus.h"
+#include "databus/databus-kb.h"
 
 // timer as a safety measure
 static uint16_t timer;
@@ -10,11 +10,8 @@ static uint16_t timer;
 // scan codes
 typedef uint8_t scancode_t;
 
-static inline uint8_t driver(scancode_t sc) {
-    return sc & ((1 << 3) - 1);
-}
-static inline uint8_t sensor(scancode_t sc) {
-    return sc >> 3;
+static inline uint8_t driver(const scancode_t sc) {
+    return sc & (1 << 3) - 1;
 }
 
 // drive lines
@@ -23,12 +20,12 @@ static inline uint8_t sensor(scancode_t sc) {
 #endif
 #define DRIVER_MASK DRIVER_ADDR_TRANSF(accomodating_bitmask(DRIVE_LINES))
 
-static inline void drive_line(uint8_t iLine) {
+static inline void drive_line(const uint8_t iLine) {
     PORT(DRIVER_ADDR_PORT) &= ~DRIVER_MASK;
     PORT(DRIVER_ADDR_PORT) |= DRIVER_ADDR_TRANSF(iLine);
 }
 
-static inline void init_line_drivers(void){
+static inline void init_line_drivers(void) {
     DDR(DRIVER_ADDR_PORT) |= DRIVER_MASK;
     PORT(DRIVER_ADDR_PORT) &= ~DRIVER_MASK;
 }
@@ -38,23 +35,24 @@ typedef uint8_t sense_t;
 static sense_t matrix[DRIVE_LINES];
 static uint8_t times_of_change[DRIVE_LINES];
 
-sense_t matrix_get_row(uint8_t iLine) {
-    return matrix[iLine];
+sense_t matrix_get_row(const uint8_t row) {
+    return matrix[row];
 }
 
-static inline sense_t read_sense_lines(uint8_t iLine) {
+static inline sense_t read_sense_lines(const uint8_t iLine) {
     drive_line(iLine);
     wait_us(MATRIX_IO_DELAY);
     return read_bus();
 }
 
 // pressed key at keyboard start causes jump to bootloader
-__attribute__((constructor)) void maybe_bootloader(void) {
+// function gets called on boot owing to its constructor attribute
+__attribute__((constructor)) static void databus_startup(void) {
     init_bus();
     init_line_drivers();
     set_bus_input();
     write_pin(SENSE_ENABLE_PIN, SENSE_ENABLE_ACTIVE);
-    uint8_t signal = read_sense_lines(driver(0));
+    const uint8_t signal = read_sense_lines(driver(0));
     toggle_pin(SENSE_ENABLE_PIN);
     if (signal) {
         indicate_bootloader();
@@ -68,7 +66,7 @@ void matrix_init(void) {
 }
 
 uint8_t matrix_scan(void) {
-    uint8_t time = timer_read8();
+    const uint8_t time = timer_read8();
     bool changed = false;
 
     // enable sense reading via the bus
@@ -77,16 +75,15 @@ uint8_t matrix_scan(void) {
 
     // go through all drive lines
     for (uint8_t iDriver = DRIVE_LINES; iDriver--;) {
-
         // skip those that had a recent change
-        uint8_t last_change = times_of_change[iDriver];
+        const uint8_t last_change = times_of_change[iDriver];
         if (last_change) {
             if ((uint8_t)(time - last_change) >= DEBOUNCE) {
                 times_of_change[iDriver] = 0;
             }
         } else {
             // activate the drive line and read the sense lines
-            sense_t signal = read_sense_lines(iDriver);
+            const sense_t signal = read_sense_lines(iDriver);
 
             // if changed, remember the time
             if (signal ^ matrix[iDriver]) {
@@ -111,9 +108,9 @@ uint8_t matrix_scan(void) {
 void matrix_print(void) {
     print("\nActive keys:");
     for (uint8_t iLine = 0; iLine < DRIVE_LINES; iLine++) {
-        sense_t signal = matrix[iLine];
+        const sense_t signal = matrix[iLine];
         if (signal) {
-            uint8_t jLine=0, line = 1;
+            uint8_t jLine = 0, line = 1;
             do {
                 if (signal & line) {
                     print(" ");
